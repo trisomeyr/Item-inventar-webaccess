@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Inventar</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1626);--ink:light-dark(#10233f,#eaf1fb);--soft:light-dark(#4c5d77,#a9b9d0);--line:light-dark(#c9d3e2,#2c4263);--blue:light-dark(#0f4c9c,#123a72);--box:light-dark(#dbe8fa,#2a5590);--boxink:light-dark(#10233f,#fff);--full:#ffd23f;--hit:#e8431f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff}
+.in{max-width:1000px;margin:auto;padding:16px}
+h1{font-size:34px;line-height:1.05;margin:0 0 12px}h2{font-size:24px;line-height:1.1;margin:0 0 10px}
+label{display:block;margin-bottom:4px}
+input{width:100%;height:50px;padding:0 14px;border:0;border-radius:8px;background:#fff;color:#10233f;font:inherit;font-size:19px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+#box:not(:empty){border-bottom:1px solid var(--line)}
+#box .code{font-size:clamp(38px,12vw,60px);font-weight:700;line-height:1.05;margin:0}
+#box ul{list-style:none;padding:0;margin:16px 0;font-size:21px;line-height:1.3}
+#box li{padding:9px 0;border-bottom:1px solid var(--line)}
+.soft{color:var(--soft)}.leer{font-size:24px;margin:16px 0}.note{font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid currentColor;border-radius:8px;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+#hits a{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}#hits b{font-size:20px}
+#caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:end}
+.cab{position:relative;height:480px;background:var(--blue);border:8px solid var(--blue);border-radius:6px}
+.cab a,.cab i{position:absolute}
+.cab i{left:0;right:0;background:light-dark(#0a3570,#0a2348)}
+.cab a{background:var(--box);color:var(--boxink);border:1.5px solid var(--blue);border-radius:5px;text-decoration:none;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;overflow:hidden;text-align:center}
+.cab small{font-weight:400;font-size:13px;max-width:100%;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.full{background:var(--full)!important;color:#10233f!important}
+a.hit{background:var(--hit)!important;color:#fff!important}
+.back a{flex:1;min-width:52px;min-height:44px;display:grid;place-items:center;border:2px dashed var(--soft);border-radius:6px;font-weight:700;text-decoration:none}
+.back{display:flex;flex-wrap:wrap;gap:6px}
+#lose dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px 28px}
+dt{font-weight:700}dd{margin:0}
+</style>
+</head><body>
+<header><div class="in"><h1>Inventar</h1><label for="q">Was suchst du?</label><input id="q" type="search" autocomplete="off" placeholder="z. B. Laser oder S2-1-V8"></div></header>
+<main>
+<section id="hits" aria-live="polite"></section>
+<section id="box" aria-live="polite"></section>
+<div class="in"><p id="status">Inventar wird geladen …</p><div id="caps"></div></div>
+<div class="in" id="lose"></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s??'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+const kurzcode=c=>c.split('-').slice(-1)[0];
+const daten={boxen:null,schraenke:null,lose:null};
+// Adresse einer Box: …/#AZ-S2-1-V8.SCHLÜSSEL. Der Teil nach # geht nie an den Server.
+// Nach dem ersten Scan merkt sich das Gerät den Schlüssel, Links auf der Seite kommen dann ohne ihn aus.
+const teile=()=>{let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch{}return h.split('.')};
+const ziel=()=>{const h=teile()[0].toUpperCase();return h==='START'?'':h};
+let merker=null;try{merker=localStorage.getItem('inventar-schluessel')}catch{}
+const schluessel=()=>teile()[1]||merker;
+const zahl=(a,b)=>a.code.localeCompare(b.code,'de',{numeric:true});
+const text=b=>(b.inhalt||[]).map(i=>i.was).join(', ');
+
+function treffer(){
+  const w=norm($('q').value).split(/\s+/).filter(Boolean);
+  if(!w.length)return null;
+  const passt=(...t)=>{const s=norm(t.flat().join(' '));return w.every(x=>s.includes(x))};
+  return{boxen:(daten.boxen||[]).filter(b=>passt(b.code,text(b),b.stichwoerter||[],b.oberbegriff||'')),
+         lose:(daten.lose||[]).filter(l=>passt(l.gruppe,l.dinge||[],l.stichwoerter||[]))};
+}
+function zeigeTreffer(t){
+  $('hits').innerHTML=!t?'':`<div class="in"><h2>${t.boxen.length+t.lose.length?'Gefunden':'Nichts gefunden'}</h2>`+
+    t.boxen.map(b=>`<a href="#${esc(b.code)}"><b>${esc(b.code)}</b><br>${esc(text(b)||'leer')}</a>`).join('')+
+    t.lose.map(l=>`<p><b>Noch ohne Platz: ${esc(l.gruppe)}</b><br>${esc((l.dinge||[]).join(', '))}</p>`).join('')+'</div>';
+}
+function zeigeBox(){
+  const c=ziel(),el=$('box');
+  if(!c||!daten.boxen){el.innerHTML='';return}
+  const b=daten.boxen.find(x=>x.code===c);
+  if(!b){el.innerHTML=`<div class="in"><h2>${esc(c)} ist nicht im Inventar</h2><a class="btn" href="#start">Alle Schränke</a></div>`;return}
+  const s=(daten.schraenke||[]).find(x=>x.code===b.schrank);
+  const hinter=daten.boxen.filter(x=>(x.davor||[]).includes(c)).map(x=>x.code);
+  const links=a=>a.map(x=>`<a href="#${esc(x)}">${esc(x)}</a>`).join(', ');
+  el.innerHTML=`<div class="in"><h2 class="code">${esc(b.code)}</h2>
+  <div class="soft">${esc([s?.name,'Ebene '+b.ebene,b.groesse].filter(Boolean).join(' · '))}</div>
+  ${b.inhalt?.length?'<ul>'+b.inhalt.map(i=>`<li>${esc(i.was)}${i.wo?` <span class="soft">(${esc(i.wo)})</span>`:''}</li>`).join('')+'</ul>':'<p class="leer">Leer</p>'}
+  ${b.davor?.length?`<p><b>Davor stehen:</b> ${links(b.davor)}</p>`:''}
+  ${hinter.length?`<p><b>Dahinter steht:</b> ${links(hinter)}</p>`:''}
+  ${b.hinweis?`<p class="note">${esc(b.hinweis)}</p>`:''}
+  <div class="soft">Stand ${esc(String(b.stand||'').split('-').reverse().join('.'))}</div>
+  <div class="row"><a class="btn" href="#start">Alle Schränke</a></div></div>`;
+}
+function zeigeSchraenke(t){
+  if(!daten.boxen||!daten.schraenke)return;
+  const c=ziel(),da=new Set(t?t.boxen.map(b=>b.code):[c]);
+  const kl=b=>(da.has(b.code)?'hit ':'')+(b.inhalt?.length?'full':'');
+  $('caps').innerHTML=[...daten.schraenke].sort((a,b)=>a.folge-b.folge).map(s=>{
+    const alle=daten.boxen.filter(b=>b.schrank===s.code).sort(zahl),v=alle.filter(b=>b.w),h=alle.filter(b=>!b.w);
+    const p=(n,g)=>(+n/g*100)+'%';
+    return `<section><h2>${esc(s.code)} ${esc(s.name)}</h2><div class="cab">`+
+    (s.boeden||[]).map(y=>`<i style="bottom:${p(y,s.h)};height:${p(3,s.h)}"></i>`).join('')+
+    v.map(b=>`<a class="${kl(b)}" href="#${esc(b.code)}" aria-label="${esc(b.code+', '+(text(b)||'leer'))}" style="left:${p(b.x,s.b)};bottom:${p(b.y,s.h)};width:${p(b.w,s.b)};height:${p(b.h,s.h)}">${esc(b.langfach?'Langfach':kurzcode(b.code))}${b.h>9&&text(b)?`<small>${esc(b.oberbegriff||text(b))}</small>`:''}</a>`).join('')+'</div>'+
+    (h.length?`<p style="margin:12px 0 4px">Dahinter, auf Ebene ${esc(h[0].ebene)}</p><div class="back">${h.map(b=>`<a class="${kl(b)}" href="#${esc(b.code)}">${esc(kurzcode(b.code))}</a>`).join('')}</div>`:'')+'</section>'}).join('');
+  const n=daten.boxen.filter(b=>b.inhalt?.length).length;
+  $('status').textContent=daten.boxen.length?`${n} von ${daten.boxen.length} Plätzen belegt (gelb). Tippe auf eine Box.`:'Das Inventar ist noch leer.';
+}
+function zeigeLose(){
+  const l=daten.lose||[];
+  $('lose').innerHTML=l.length?'<h2>Noch nicht einsortiert</h2><dl>'+l.map(g=>`<div><dt>${esc(g.gruppe)}</dt><dd>${esc((g.dinge||[]).join(', '))}</dd></div>`).join('')+'</dl>':'';
+}
+function alles(){const t=treffer();zeigeTreffer(t);zeigeBox();zeigeSchraenke(t);zeigeLose()}
+$('q').addEventListener('input',()=>{const t=treffer();zeigeTreffer(t);zeigeSchraenke(t)});
+async function entschluesseln(puffer,k){
+  const roh=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey('raw',roh,'AES-GCM',false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:puffer.slice(0,12)},key,puffer.slice(12))));
+}
+const melde=t=>{if(!daten.boxen)$('status').textContent=t};
+async function laden(){
+  const k=schluessel();
+  if(!k)return melde('Scanne einmal ein Etikett mit der Kamera. Danach merkt sich dieses Gerät den Zugang.');
+  let puffer;
+  try{
+    const a=await fetch('inventar.enc',{cache:'no-cache'});
+    if(!a.ok)throw 0;
+    puffer=await a.arrayBuffer();
+  }catch{return melde('Das Inventar konnte nicht geladen werden. Prüfe die Verbindung und lade die Seite neu.')}
+  try{Object.assign(daten,await entschluesseln(puffer,k))}
+  catch{return melde('Der Schlüssel in diesem Link passt nicht. Scanne ein aktuelles Etikett.')}
+  merker=k;try{localStorage.setItem('inventar-schluessel',k)}catch{}
+  alles();
+}
+addEventListener('hashchange',()=>{$('q').value='';alles();scrollTo(0,0);if(!daten.boxen)laden()});
+addEventListener('pageshow',laden);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)laden()});
+}
+</script></body></html>

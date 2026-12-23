@@ -23,6 +23,7 @@ a{color:inherit}
 .soft{color:var(--soft)}.leer{font-size:24px;margin:16px 0}.note{font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid currentColor;border-radius:8px;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.melden{background:var(--full);border-color:var(--full);color:#10233f}
 #hits a{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}#hits b{font-size:20px}
 #caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:end}
 .cab{position:relative;height:480px;background:var(--blue);border:8px solid var(--blue);border-radius:6px}
@@ -51,7 +52,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s??'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
 const kurzcode=c=>c.split('-').slice(-1)[0];
-const daten={boxen:null,schraenke:null,lose:null};
+const daten={projekt:null,boxen:null,schraenke:null,lose:null};
 // Adresse einer Box: …/#AZ-S2-1-V8.SCHLÜSSEL. Der Teil nach # geht nie an den Server.
 // Nach dem ersten Scan merkt sich das Gerät den Schlüssel, Links auf der Seite kommen dann ohne ihn aus.
 const teile=()=>{let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch{}return h.split('.')};
@@ -73,6 +74,14 @@ function zeigeTreffer(t){
     t.boxen.map(b=>`<a href="#${esc(b.code)}"><b>${esc(b.code)}</b><br>${esc(text(b)||'leer')}</a>`).join('')+
     t.lose.map(l=>`<p><b>Noch ohne Platz: ${esc(l.gruppe)}</b><br>${esc((l.dinge||[]).join(', '))}</p>`).join('')+'</div>';
 }
+// Kopiert sofort, weil der Link die Seite direkt danach verlässt. navigator.clipboard wäre dafür zu spät fertig.
+function kopiere(t){
+  const f=document.createElement('textarea');
+  f.value=t;f.readOnly=true;f.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';
+  document.body.append(f);f.select();f.setSelectionRange(0,t.length);
+  try{document.execCommand('copy')}catch{}
+  f.remove();
+}
 function zeigeBox(){
   const c=ziel(),el=$('box');
   if(!c||!daten.boxen){el.innerHTML='';return}
@@ -88,7 +97,9 @@ function zeigeBox(){
   ${hinter.length?`<p><b>Dahinter steht:</b> ${links(hinter)}</p>`:''}
   ${b.hinweis?`<p class="note">${esc(b.hinweis)}</p>`:''}
   <div class="soft">Stand ${esc(String(b.stand||'').split('-').reverse().join('.'))}</div>
-  <div class="row"><a class="btn" href="#start">Alle Schränke</a></div></div>`;
+  <div class="row">${daten.projekt?`<a class="btn melden" id="melden" href="${esc(daten.projekt)}">Inhalt melden</a>`:''}<a class="btn" href="#start">Alle Schränke</a></div>
+  ${daten.projekt?'<p class="soft">„Inhalt melden“ kopiert den Boxcode und öffnet Claude. Dort einfügen, Foto dazu, senden.</p>':''}</div>`;
+  $('melden')?.addEventListener('click',()=>kopiere(b.code));
 }
 function zeigeSchraenke(t){
   if(!daten.boxen||!daten.schraenke)return;

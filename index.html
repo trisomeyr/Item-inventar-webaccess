@@ -6,8 +6,9 @@
 <link rel="icon" href="data:,">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14171b);--ink:light-dark(#111,#f1f2f3);--soft:light-dark(#5c5f63,#a7adb5);--line:light-dark(#cfd2d6,#3a4048);--rand:light-dark(#111,#d9dde2);
---boden:light-dark(#b9b9b9,#5a6068);--leer:light-dark(#fff,#1b1f24);--braun:light-dark(#7a4a00,#ffcf80);--hit:light-dark(#e0360f,#d8431c);--knopf:#ffd23f;
---g20:light-dark(#dcefe8,#204a3e);--g94:light-dark(#e6e1f8,#3b3268);--g72:light-dark(#fbe3dc,#61342a);--g51:light-dark(#d6e6f6,#214567);--g29:light-dark(#fcecc9,#5c4715);--gLangfach:light-dark(#f3f3f1,#262b31)}
+--boden:light-dark(#b9b9b9,#5a6068);--leer:light-dark(#fff,#1b1f24);--hit:light-dark(#e0360f,#d8431c);--knopf:#ffd23f;
+--ton:28%}
+@media(prefers-color-scheme:dark){:root{--ton:45%}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Helvetica,Arial,system-ui,sans-serif;overflow-x:clip}
 .in{max-width:960px;margin:auto;padding:16px}
@@ -17,21 +18,22 @@ label{display:block;margin-bottom:4px}
 input{width:100%;height:50px;padding:0 14px;border:2px solid var(--rand);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit;font-size:19px}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--hit);outline-offset:2px}
-.g20{--f:var(--g20)}.g94{--f:var(--g94)}.g72{--f:var(--g72)}.g51{--f:var(--g51)}.g29{--f:var(--g29)}.gLangfach{--f:var(--gLangfach)}
+/* --c ist die Farbe des Fachs, --t die lesbare Schrift darauf, --f die blasse Fläche. */
+.fachton{--f:color-mix(in srgb,var(--c) var(--ton),var(--leer))}
+.karte{display:block;height:auto}.karte rect{stroke:var(--rand);stroke-width:.7}.karte .zu{fill:var(--f)}.karte .brett{fill:var(--boden);stroke:none}
+.karte .rahmen{fill:none;stroke-width:2}.karte .grund{fill:var(--leer);stroke:none}.karte .hier{fill:var(--c);stroke-width:4}.karte .dahinter{stroke-dasharray:6 3}
 #box:not(:empty){border-bottom:2px solid var(--rand)}
-.schild{background:var(--f);border:2px solid var(--rand);padding:14px 16px}
-.schild .code{font-size:clamp(36px,11vw,58px);font-weight:700;line-height:1.05;margin:0}
+.schild{display:grid;grid-template-columns:minmax(0,1fr) clamp(104px,30vw,150px);gap:16px;align-items:center;border:2px solid var(--rand);border-left:18px solid var(--c);padding:14px}
+.schild .code{font-size:clamp(24px,7.4vw,42px);font-weight:700;line-height:1.05;margin:0 0 8px}.schild .code b{display:block;font-size:2em}
 .inhalt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 28px;margin:18px 0}
-.inhalt h3{color:var(--braun);padding-bottom:6px;border-bottom:1px solid var(--rand)}
+.inhalt h3{padding-bottom:6px;border-bottom:1px solid var(--rand)}
 .inhalt ul{list-style:none;padding:0;margin:0;font-size:19px;line-height:1.3}
 .inhalt li{padding:9px 0;border-bottom:1px solid var(--line)}
 .soft{color:var(--soft)}.leer{font-size:22px;margin:16px 0}.note{font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border:2px solid var(--rand);border-radius:4px;font-weight:700;text-decoration:none}
 .melden{background:var(--knopf);color:#111}
-#hits a{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}#hits b{font-size:20px}
-.legende{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 24px;font-size:15px}
-.legende span::before{content:"";display:inline-block;width:18px;height:14px;margin-right:6px;vertical-align:-2px;background:var(--f);border:1px solid var(--rand)}
+#hits a{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}#hits b{font-size:20px}
 .schrank{margin-bottom:36px}
 /* Zeichnung: Maße links, Vorderansicht, Bodenlöcher rechts, Seitenansicht. Alles in Prozent der Innenmaße. */
 .plan{display:grid;grid-template-columns:34px minmax(0,1fr);height:660px}
@@ -41,16 +43,15 @@ a{color:inherit}
 .masse,.loecher{position:relative;margin:3px 0}
 .masse span{position:absolute;right:9px;left:0;border-right:1.5px solid var(--rand);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1.1}
 .masse span::before,.masse span::after{content:"";position:absolute;right:-5px;width:9px;height:1.5px;background:var(--rand)}.masse span::before{top:0}.masse span::after{bottom:0}
-.masse b{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.masse b{background:var(--c);color:var(--t);padding:5px 2px;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
 .loecher,.seite{display:none}
 .loecher span{position:absolute;left:0;right:0;transform:translateY(50%);text-align:center;font-size:13px;line-height:1.2}
-.kiste{background:color-mix(in srgb,var(--f) 100%,transparent);border:1px solid var(--rand);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 3px 2px;line-height:1.15;overflow:hidden;text-align:center;font-size:12px}
-.kiste::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:color-mix(in srgb,var(--f) 78%,var(--rand));border-bottom:1px solid var(--rand)}
-.gLangfach.kiste::before{display:none}
+.kiste{background:var(--f);border:1px solid var(--rand);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 3px 2px;line-height:1.15;overflow:hidden;text-align:center;font-size:12px}
+.kiste::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--c);border-bottom:1px solid var(--rand)}
 .kiste b{font-size:15px;white-space:nowrap}.kiste>*{flex:none;max-width:100%}
-.kiste .was{color:var(--braun);font-weight:700;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--z,3);-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word;line-height:14px}
+.kiste .was{font-weight:700;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--z,3);-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word;line-height:14px}
 .kiste .lang,.kiste .mass{display:none}
-.kiste.hit{background:var(--hit);color:#fff}.kiste.hit .was{color:#fff}.kiste.hit::before{background:#fff5}
+.kiste.hit{background:var(--c);color:var(--t);outline:4px solid var(--rand);outline-offset:-2px;z-index:1}.kiste.hit .was{color:inherit}
 .hinten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 3px 0 37px}
 .hinten .kiste{position:relative;border-style:dashed;min-height:62px;padding-top:4px}.hinten .kiste::before{display:none}
 .hinten small{font-size:12px;color:inherit}
@@ -72,7 +73,7 @@ dt{font-weight:700}dd{margin:0}
 <main>
 <section id="hits" aria-live="polite"></section>
 <section id="box" aria-live="polite"></section>
-<div class="in"><p id="status">Inventar wird geladen …</p><div class="legende" id="legende"></div><div id="caps"></div></div>
+<div class="in"><p id="status">Inventar wird geladen …</p><div id="caps"></div></div>
 <div class="in" id="lose"></div>
 </main>
 <script>
@@ -83,7 +84,9 @@ const norm=s=>String(s??'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe'
 const kurzcode=c=>c.split('-').slice(-1)[0];
 const daten={projekt:null,groessen:null,boxen:null,schraenke:null,lose:null};
 const zahl=x=>String(x).replace('.',',');
-const klasse=b=>'g'+b.groesse.split(' ')[0].replace(',','').replace(/[^\wäöü]/g,'');
+const hell=f=>[1,3,5].map(i=>parseInt(f.substr(i,2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+const farbe=(s,ebene)=>{const f=s.farben[ebene];return`--c:${esc(f)};--t:${hell(f)>.179?'#000':'#fff'}`};
+const fachfarbe=b=>farbe(daten.schraenke.find(s=>s.code===b.schrank),b.ebene);
 const masse=b=>(daten.groessen||[]).find(g=>g.groesse===b.groesse);
 const masstext=b=>{const m=masse(b);return m?`B ${zahl(m.b)} × H ${zahl(m.h)} × T ${zahl(m.t)}`:''};
 // Adresse einer Box: …/#AZ-S2-1-V8.SCHLÜSSEL. Der Teil nach # geht nie an den Server.
@@ -96,6 +99,25 @@ const nachCode=(a,b)=>a.code.localeCompare(b.code,'de',{numeric:true});
 const gruppen=b=>[...new Set((b.inhalt||[]).map(i=>i.gruppe))];
 const text=b=>(b.inhalt||[]).map(i=>i.was).join(', ');
 
+// Minikarte: alle Schränke des Raums klein, die gesuchte Box kräftig. Gleiches Bild wie in bauen/minikarte.py.
+function karte(b){
+  const raum=daten.schraenke.find(s=>s.code===b.schrank).raum;
+  const ss=daten.schraenke.filter(s=>s.raum===raum).sort((a,c)=>a.folge-c.folge);
+  const R=(kl,x,y,w,h,st='')=>`<rect class="${kl}" x="${x}" y="${y}" width="${w}" height="${h}"${st&&` style="${st}"`}/>`;
+  let oben=0,t='',hier='';
+  for(const s of ss){
+    const y=(u,h)=>oben+s.h-u-h;
+    t+=R('grund',0,oben,s.b,s.h)+daten.boxen.filter(x=>x.schrank===s.code&&x.w).map(x=>R('zu fachton',x.x,y(x.y,x.h),x.w,x.h,fachfarbe(x))).join('')+
+      s.boeden.map(u=>R('brett',0,y(u,s.boden.d),s.b,s.boden.d)).join('')+R('rahmen',0,oben,s.b,s.h);
+    if(s.code===b.schrank){
+      const v=b.w?b:daten.boxen.find(x=>x.code===b.davor[0]),m=b.w?b:{w:masse(b).b,h:masse(b).h};
+      hier=R('hier'+(b.w?'':' dahinter'),v.x,y(v.y,m.h),m.w,m.h,fachfarbe(b));
+    }
+    oben+=s.h+8;
+  }
+  return `<svg class="karte" viewBox="-2 -2 ${Math.max(...ss.map(s=>s.b))+4} ${oben-4}" role="img" aria-label="Lage von ${esc(b.code)}">${t}${hier}</svg>`;
+}
+
 function treffer(){
   const w=norm($('q').value).split(/\s+/).filter(Boolean);
   if(!w.length)return null;
@@ -105,7 +127,7 @@ function treffer(){
 }
 function zeigeTreffer(t){
   $('hits').innerHTML=!t?'':`<div class="in"><h2>${t.boxen.length+t.lose.length?'Gefunden':'Nichts gefunden'}</h2>`+
-    t.boxen.map(b=>`<a href="#${esc(b.code)}"><b>${esc(b.code)}</b><br>${esc(text(b)||'leer')}</a>`).join('')+
+    t.boxen.map(b=>`<a href="#${esc(b.code)}">${karte(b)}<span><b>${esc(b.code)}</b><br>${esc(text(b)||'leer')}</span></a>`).join('')+
     t.lose.map(l=>`<p><b>Noch ohne Platz: ${esc(l.gruppe)}</b><br>${esc((l.dinge||[]).join(', '))}</p>`).join('')+'</div>';
 }
 // Kopiert sofort, weil der Link die Seite direkt danach verlässt. navigator.clipboard wäre dafür zu spät fertig.
@@ -124,8 +146,8 @@ function zeigeBox(){
   const s=(daten.schraenke||[]).find(x=>x.code===b.schrank);
   const hinter=daten.boxen.filter(x=>(x.davor||[]).includes(c)).map(x=>x.code);
   const links=a=>a.map(x=>`<a href="#${esc(x)}">${esc(x)}</a>`).join(', ');
-  el.innerHTML=`<div class="in"><div class="schild ${klasse(b)}"><h2 class="code">${esc(b.code)}</h2>
-  <div>${esc([s?.name,'Ebene '+b.ebene,b.groesse,masstext(b)].filter(Boolean).join(' · '))}</div></div>
+  el.innerHTML=`<div class="in"><div class="schild" style="${fachfarbe(b)}"><div><h2 class="code">${b.langfach?esc(b.code):`${esc(b.code.replace(/-[^-]+$/,''))}<wbr><b>${esc(kurzcode(b.code))}</b>`}</h2>
+  <div>${esc([s?.name,'Ebene '+b.ebene,b.groesse,masstext(b)].filter(Boolean).join(' · '))}</div></div>${karte(b)}</div>
   ${b.inhalt?.length?'<div class="inhalt">'+gruppen(b).map(g=>`<div><h3>${esc(g)}</h3><ul>${b.inhalt.filter(i=>i.gruppe===g).map(i=>`<li>${esc(i.was)}${i.wo?` <span class="soft">(${esc(i.wo)})</span>`:''}</li>`).join('')}</ul></div>`).join('')+'</div>':'<p class="leer">Leer</p>'}
   ${b.davor?.length?`<p><b>Davor stehen:</b> ${links(b.davor)}</p>`:''}
   ${hinter.length?`<p><b>Dahinter steht:</b> ${links(hinter)}</p>`:''}
@@ -140,7 +162,7 @@ const zusammenfassung=alle=>alle.filter(b=>b.inhalt?.length).map(b=>
   `<dt><a href="#${esc(b.code)}">${esc(b.code)}</a></dt><dd>${esc(gruppen(b).join(', '))}</dd>`).join('');
 const p=(n,g)=>(+n/g*100)+'%';
 function kiste(b,hit,lage){
-  return `<a class="kiste ${klasse(b)}${b.w===20?' schmal':''}${hit?' hit':''}" href="#${esc(b.code)}" aria-label="${esc(b.code+', '+(text(b)||'leer'))}"${lage?` style="${lage}"`:''}>
+  return `<a class="kiste fachton${b.w===20?' schmal':''}${hit?' hit':''}" href="#${esc(b.code)}" aria-label="${esc(b.code+', '+(text(b)||'leer'))}" style="${fachfarbe(b)}${lage?';'+lage:''}">
   <b><span class="kurz">${esc(b.langfach?b.code:kurzcode(b.code))}</span><span class="lang">${esc(b.code)}</span></b>
   ${b.inhalt?.length?`<span class="was">${esc(gruppen(b).join(', '))}</span>`:''}<span class="liter">${esc(b.groesse.replace(' mit Deckel',''))}</span>
   ${b.w>20?`<span class="mass passt">${esc(masstext(b))}</span>`:''}</a>`;
@@ -148,26 +170,25 @@ function kiste(b,hit,lage){
 // Seitenansicht: je Ebene die Spalte mit den meisten Boxen übereinander und die Box dahinter.
 function seite(s,alle){
   const T=s.innen.t,unten=[0,...s.boeden.map(y=>y+s.boden.d)];
-  const teil=(kl,x,y,w,h,t)=>`<div class="${kl}" style="left:${p(x,T)};bottom:${p(y,s.h)};width:${p(w,T)};height:${p(h,s.h)}">${esc(t)}</div>`;
+  const teil=(kl,x,y,w,h,t,f='')=>`<div class="${kl}" style="${f};left:${p(x,T)};bottom:${p(y,s.h)};width:${p(w,T)};height:${p(h,s.h)}">${esc(t)}</div>`;
   return unten.map((u,i)=>{
     const vorne=alle.filter(b=>b.ebene===i+1&&b.w);
     if(!vorne.length)return'';
     if(vorne[0].langfach)return teil('frei',0,u,T,vorne[0].h,'Langfach');
     const spalte=vorne.map(v=>vorne.filter(b=>b.x===v.x)).reduce((a,b)=>b.length>a.length?b:a);
     const t=masse(spalte[0]).t,h=alle.find(b=>b.davor?.includes(spalte[0].code)),m=h&&masse(h);
-    return spalte.map(b=>teil(klasse(b),0,b.y,t,b.h,`${b.groesse}: H ${zahl(b.h)}`)).join('')+
-      (h?teil(klasse(h)+' hoch',t,u,m.t,m.h,`hinten: H ${zahl(m.h)}`):teil('frei',t,u,T-t,masse(spalte[0]).h,`frei ${zahl(T-t)} cm`));
+    return spalte.map(b=>teil('fachton',0,b.y,t,b.h,`${b.groesse}: H ${zahl(b.h)}`,fachfarbe(b))).join('')+
+      (h?teil('fachton hoch',t,u,m.t,m.h,`hinten: H ${zahl(m.h)}`,fachfarbe(h)):teil('frei',t,u,T-t,masse(spalte[0]).h,`frei ${zahl(T-t)} cm`));
   }).join('')+s.boeden.map(y=>`<i style="bottom:${p(y,s.h)};height:${p(s.boden.d,s.h)};right:${p(T-s.boden.t,T)}"></i>`).join('');
 }
 function zeigeSchraenke(t){
   if(!daten.boxen||!daten.schraenke)return;
   const c=ziel(),da=new Set(t?t.boxen.map(b=>b.code):[c]);
-  $('legende').innerHTML=(daten.groessen||[]).filter(g=>!g.groesse.includes('Deckel')).map(g=>`<span class="${klasse(g)}">${esc(g.groesse)}</span>`).join('');
   $('caps').innerHTML=[...daten.schraenke].sort((a,b)=>a.folge-b.folge).map(s=>{
     const alle=daten.boxen.filter(b=>b.schrank===s.code).sort(nachCode),v=alle.filter(b=>b.w),h=alle.filter(b=>!b.w);
     const grenzen=[0,...s.boeden.flatMap(y=>[y,y+s.boden.d]),s.h];
     return `<section class="schrank"><h2>${esc(s.code)}: ${esc(s.name)}</h2><div class="plan">
-    <div class="masse">${Object.entries(s.fach).map(([e,cm])=>`<span style="bottom:${p(grenzen[2*e-2],s.h)};height:${p(grenzen[2*e-1]-grenzen[2*e-2],s.h)}"><b>Ebene ${esc(e)} · ${esc(cm)}</b></span>`).join('')}</div>
+    <div class="masse">${Object.entries(s.fach).map(([e,cm])=>`<span style="${farbe(s,e)};bottom:${p(grenzen[2*e-2],s.h)};height:${p(grenzen[2*e-1]-grenzen[2*e-2],s.h)}"><b>Ebene ${esc(e)} · ${esc(cm)}</b></span>`).join('')}</div>
     <div class="cab">${s.boeden.map(y=>`<i style="bottom:${p(y,s.h)};height:${p(s.boden.d,s.h)}"></i>`).join('')}${v.map(b=>kiste(b,da.has(b.code),`left:${p(b.x,s.b)};bottom:${p(b.y,s.h)};width:${p(b.w,s.b)};height:${p(b.h,s.h)}`)).join('')}</div>
     <div class="loecher">${s.boeden.map((y,i)=>`<span style="bottom:${p(y+s.boden.d/2,s.h)}"><b>Loch ${esc(s.loecher[i])}</b><br>${esc(zahl(s.loecher[i]*2.5))} cm</span>`).join('')}</div>
     <div class="seite" aria-hidden="true">${seite(s,alle)}</div></div>

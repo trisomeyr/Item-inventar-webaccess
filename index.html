@@ -5,47 +5,74 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1626);--ink:light-dark(#10233f,#eaf1fb);--soft:light-dark(#4c5d77,#a9b9d0);--line:light-dark(#c9d3e2,#2c4263);--blue:light-dark(#0f4c9c,#123a72);--box:light-dark(#dbe8fa,#2a5590);--boxink:light-dark(#10233f,#fff);--full:#ffd23f;--hit:#e8431f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171b);--ink:light-dark(#111,#f1f2f3);--soft:light-dark(#5c5f63,#a7adb5);--line:light-dark(#cfd2d6,#3a4048);--rand:light-dark(#111,#d9dde2);
+--boden:light-dark(#b9b9b9,#5a6068);--leer:light-dark(#fff,#1b1f24);--braun:light-dark(#7a4a00,#ffcf80);--hit:light-dark(#e0360f,#d8431c);--knopf:#ffd23f;
+--g20:light-dark(#dcefe8,#204a3e);--g94:light-dark(#e6e1f8,#3b3268);--g72:light-dark(#fbe3dc,#61342a);--g51:light-dark(#d6e6f6,#214567);--g29:light-dark(#fcecc9,#5c4715);--gLangfach:light-dark(#f3f3f1,#262b31)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
-header{background:var(--blue);color:#fff}
-.in{max-width:1000px;margin:auto;padding:16px}
-h1{font-size:34px;line-height:1.05;margin:0 0 12px}h2{font-size:24px;line-height:1.1;margin:0 0 10px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Helvetica,Arial,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:960px;margin:auto;padding:16px}
+header{border-bottom:2px solid var(--rand)}
+h1{font-size:34px;line-height:1.05;margin:0 0 12px}h2{font-size:23px;line-height:1.15;margin:0 0 10px}h3{font-size:19px;line-height:1.2;margin:0}
 label{display:block;margin-bottom:4px}
-input{width:100%;height:50px;padding:0 14px;border:0;border-radius:8px;background:#fff;color:#10233f;font:inherit;font-size:19px}
+input{width:100%;height:50px;padding:0 14px;border:2px solid var(--rand);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit;font-size:19px}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--hit);outline-offset:2px}
-#box:not(:empty){border-bottom:1px solid var(--line)}
-#box .code{font-size:clamp(38px,12vw,60px);font-weight:700;line-height:1.05;margin:0}
-#box ul{list-style:none;padding:0;margin:16px 0;font-size:21px;line-height:1.3}
-#box li{padding:9px 0;border-bottom:1px solid var(--line)}
-.soft{color:var(--soft)}.leer{font-size:24px;margin:16px 0}.note{font-weight:600}
+.g20{--f:var(--g20)}.g94{--f:var(--g94)}.g72{--f:var(--g72)}.g51{--f:var(--g51)}.g29{--f:var(--g29)}.gLangfach{--f:var(--gLangfach)}
+#box:not(:empty){border-bottom:2px solid var(--rand)}
+.schild{background:var(--f);border:2px solid var(--rand);padding:14px 16px}
+.schild .code{font-size:clamp(36px,11vw,58px);font-weight:700;line-height:1.05;margin:0}
+.inhalt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 28px;margin:18px 0}
+.inhalt h3{color:var(--braun);padding-bottom:6px;border-bottom:1px solid var(--rand)}
+.inhalt ul{list-style:none;padding:0;margin:0;font-size:19px;line-height:1.3}
+.inhalt li{padding:9px 0;border-bottom:1px solid var(--line)}
+.soft{color:var(--soft)}.leer{font-size:22px;margin:16px 0}.note{font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid currentColor;border-radius:8px;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
-.melden{background:var(--full);border-color:var(--full);color:#10233f}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border:2px solid var(--rand);border-radius:4px;font-weight:700;text-decoration:none}
+.melden{background:var(--knopf);color:#111}
 #hits a{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}#hits b{font-size:20px}
-#caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:start}
-.cab{position:relative;height:640px;background:var(--blue);border:8px solid var(--blue);border-radius:6px}
-.cab a,.cab i{position:absolute}
-.cab i{left:0;right:0;background:light-dark(#0a3570,#0a2348)}
-.cab a{background:var(--box);color:var(--boxink);border:1.5px solid var(--blue);border-radius:5px;text-decoration:none;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;overflow:hidden;text-align:center}
-#caps small{font-weight:400;font-size:12px;line-height:14px;max-width:100%;padding:0 3px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--z,4);-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
-a.full{background:var(--full)!important;color:#10233f!important}
-a.hit{background:var(--hit)!important;color:#fff!important}
-.back a{flex:1 1 0;min-width:52px;min-height:44px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;text-align:center;border:2px dashed var(--soft);border-radius:6px;font-weight:700;text-decoration:none}
-.back{display:flex;flex-wrap:wrap;gap:6px}
-.fach{display:grid;grid-template-columns:auto minmax(0,1fr);margin:16px 0 0}
+.legende{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 24px;font-size:15px}
+.legende span::before{content:"";display:inline-block;width:18px;height:14px;margin-right:6px;vertical-align:-2px;background:var(--f);border:1px solid var(--rand)}
+.schrank{margin-bottom:36px}
+/* Zeichnung: Maße links, Vorderansicht, Bodenlöcher rechts, Seitenansicht. Alles in Prozent der Innenmaße. */
+.plan{display:grid;grid-template-columns:34px minmax(0,1fr);height:660px}
+.cab,.seite{position:relative;border:3px solid var(--rand);background:var(--leer)}
+.cab a,.cab i,.seite *{position:absolute}
+.cab i,.seite i{left:0;right:0;background:var(--boden);border:1px solid var(--rand);border-width:1px 0}
+.masse,.loecher{position:relative;margin:3px 0}
+.masse span{position:absolute;right:9px;left:0;border-right:1.5px solid var(--rand);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1.1}
+.masse span::before,.masse span::after{content:"";position:absolute;right:-5px;width:9px;height:1.5px;background:var(--rand)}.masse span::before{top:0}.masse span::after{bottom:0}
+.masse b{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.loecher,.seite{display:none}
+.loecher span{position:absolute;left:0;right:0;transform:translateY(50%);text-align:center;font-size:13px;line-height:1.2}
+.kiste{background:color-mix(in srgb,var(--f) 100%,transparent);border:1px solid var(--rand);text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 3px 2px;line-height:1.15;overflow:hidden;text-align:center;font-size:12px}
+.kiste::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:color-mix(in srgb,var(--f) 78%,var(--rand));border-bottom:1px solid var(--rand)}
+.gLangfach.kiste::before{display:none}
+.kiste b{font-size:15px;white-space:nowrap}.kiste>*{flex:none;max-width:100%}
+.kiste .was{color:var(--braun);font-weight:700;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--z,3);-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word;line-height:14px}
+.kiste .lang,.kiste .mass{display:none}
+.kiste.hit{background:var(--hit);color:#fff}.kiste.hit .was{color:#fff}.kiste.hit::before{background:#fff5}
+.hinten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 3px 0 37px}
+.hinten .kiste{position:relative;border-style:dashed;min-height:62px;padding-top:4px}.hinten .kiste::before{display:none}
+.hinten small{font-size:12px;color:inherit}
+.fach{display:grid;grid-template-columns:auto minmax(0,1fr);margin:18px 0 0}
 .fach dt,.fach dd{padding:8px 0;border-top:1px solid var(--line)}.fach dt{padding-right:16px}
 #lose dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px 28px}
 dt{font-weight:700}dd{margin:0}
+@media(min-width:760px){
+.plan{grid-template-columns:44px minmax(0,1fr) 74px 200px;height:auto}.cab,.seite{height:620px}
+.loecher,.seite{display:block}
+.seite div{background:var(--f);border:1px solid var(--rand);display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;line-height:1.2}
+.seite .hoch{writing-mode:vertical-rl}.seite .frei{background:none;border:0;color:var(--soft)}
+.kiste{font-size:13px}.kiste .kurz{display:none}.kiste .lang{display:inline}.kiste .mass.passt{display:block;font-size:12px}
+.hinten{margin:0 277px 0 47px}.hinten b,.cab .schmal b{font-size:13px}
+}
 </style>
 </head><body>
 <header><div class="in"><h1>Inventar</h1><label for="q">Was suchst du?</label><input id="q" type="search" autocomplete="off" placeholder="z. B. Laser oder S2-1-V8"></div></header>
 <main>
 <section id="hits" aria-live="polite"></section>
 <section id="box" aria-live="polite"></section>
-<div class="in"><p id="status">Inventar wird geladen …</p><div id="caps"></div></div>
+<div class="in"><p id="status">Inventar wird geladen …</p><div class="legende" id="legende"></div><div id="caps"></div></div>
 <div class="in" id="lose"></div>
 </main>
 <script>
@@ -54,14 +81,18 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s??'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
 const kurzcode=c=>c.split('-').slice(-1)[0];
-const daten={projekt:null,boxen:null,schraenke:null,lose:null};
+const daten={projekt:null,groessen:null,boxen:null,schraenke:null,lose:null};
+const zahl=x=>String(x).replace('.',',');
+const klasse=b=>'g'+b.groesse.split(' ')[0].replace(',','').replace(/[^\wäöü]/g,'');
+const masse=b=>(daten.groessen||[]).find(g=>g.groesse===b.groesse);
+const masstext=b=>{const m=masse(b);return m?`B ${zahl(m.b)} × H ${zahl(m.h)} × T ${zahl(m.t)}`:''};
 // Adresse einer Box: …/#AZ-S2-1-V8.SCHLÜSSEL. Der Teil nach # geht nie an den Server.
 // Nach dem ersten Scan merkt sich das Gerät den Schlüssel, Links auf der Seite kommen dann ohne ihn aus.
 const teile=()=>{let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch{}return h.split('.')};
 const ziel=()=>{const h=teile()[0].toUpperCase();return h==='START'?'':h};
 let merker=null;try{merker=localStorage.getItem('inventar-schluessel')}catch{}
 const schluessel=()=>teile()[1]||merker;
-const zahl=(a,b)=>a.code.localeCompare(b.code,'de',{numeric:true});
+const nachCode=(a,b)=>a.code.localeCompare(b.code,'de',{numeric:true});
 const gruppen=b=>[...new Set((b.inhalt||[]).map(i=>i.gruppe))];
 const text=b=>(b.inhalt||[]).map(i=>i.was).join(', ');
 
@@ -93,9 +124,9 @@ function zeigeBox(){
   const s=(daten.schraenke||[]).find(x=>x.code===b.schrank);
   const hinter=daten.boxen.filter(x=>(x.davor||[]).includes(c)).map(x=>x.code);
   const links=a=>a.map(x=>`<a href="#${esc(x)}">${esc(x)}</a>`).join(', ');
-  el.innerHTML=`<div class="in"><h2 class="code">${esc(b.code)}</h2>
-  <div class="soft">${esc([s?.name,'Ebene '+b.ebene,b.groesse].filter(Boolean).join(' · '))}</div>
-  ${b.inhalt?.length?'<ul>'+b.inhalt.map(i=>`<li>${esc(i.was)}${i.wo?` <span class="soft">(${esc(i.wo)})</span>`:''}</li>`).join('')+'</ul>':'<p class="leer">Leer</p>'}
+  el.innerHTML=`<div class="in"><div class="schild ${klasse(b)}"><h2 class="code">${esc(b.code)}</h2>
+  <div>${esc([s?.name,'Ebene '+b.ebene,b.groesse,masstext(b)].filter(Boolean).join(' · '))}</div></div>
+  ${b.inhalt?.length?'<div class="inhalt">'+gruppen(b).map(g=>`<div><h3>${esc(g)}</h3><ul>${b.inhalt.filter(i=>i.gruppe===g).map(i=>`<li>${esc(i.was)}${i.wo?` <span class="soft">(${esc(i.wo)})</span>`:''}</li>`).join('')}</ul></div>`).join('')+'</div>':'<p class="leer">Leer</p>'}
   ${b.davor?.length?`<p><b>Davor stehen:</b> ${links(b.davor)}</p>`:''}
   ${hinter.length?`<p><b>Dahinter steht:</b> ${links(hinter)}</p>`:''}
   ${b.hinweis?`<p class="note">${esc(b.hinweis)}</p>`:''}
@@ -105,23 +136,58 @@ function zeigeBox(){
   $('melden')?.addEventListener('click',()=>kopiere(b.code));
 }
 // Volle Zusammenfassung je belegter Box, weil in kleine Boxen der Zeichnung nicht alles passt.
-const HOEHE=640; // Höhe der Zeichnung in px, wie .cab im CSS
 const zusammenfassung=alle=>alle.filter(b=>b.inhalt?.length).map(b=>
   `<dt><a href="#${esc(b.code)}">${esc(b.code)}</a></dt><dd>${esc(gruppen(b).join(', '))}</dd>`).join('');
+const p=(n,g)=>(+n/g*100)+'%';
+function kiste(b,hit,lage){
+  return `<a class="kiste ${klasse(b)}${b.w===20?' schmal':''}${hit?' hit':''}" href="#${esc(b.code)}" aria-label="${esc(b.code+', '+(text(b)||'leer'))}"${lage?` style="${lage}"`:''}>
+  <b><span class="kurz">${esc(b.langfach?b.code:kurzcode(b.code))}</span><span class="lang">${esc(b.code)}</span></b>
+  ${b.inhalt?.length?`<span class="was">${esc(gruppen(b).join(', '))}</span>`:''}<span class="liter">${esc(b.groesse.replace(' mit Deckel',''))}</span>
+  ${b.w>20?`<span class="mass passt">${esc(masstext(b))}</span>`:''}</a>`;
+}
+// Seitenansicht: je Ebene die Spalte mit den meisten Boxen übereinander und die Box dahinter.
+function seite(s,alle){
+  const T=s.innen.t,unten=[0,...s.boeden.map(y=>y+s.boden.d)];
+  const teil=(kl,x,y,w,h,t)=>`<div class="${kl}" style="left:${p(x,T)};bottom:${p(y,s.h)};width:${p(w,T)};height:${p(h,s.h)}">${esc(t)}</div>`;
+  return unten.map((u,i)=>{
+    const vorne=alle.filter(b=>b.ebene===i+1&&b.w);
+    if(!vorne.length)return'';
+    if(vorne[0].langfach)return teil('frei',0,u,T,vorne[0].h,'Langfach');
+    const spalte=vorne.map(v=>vorne.filter(b=>b.x===v.x)).reduce((a,b)=>b.length>a.length?b:a);
+    const t=masse(spalte[0]).t,h=alle.find(b=>b.davor?.includes(spalte[0].code)),m=h&&masse(h);
+    return spalte.map(b=>teil(klasse(b),0,b.y,t,b.h,`${b.groesse}: H ${zahl(b.h)}`)).join('')+
+      (h?teil(klasse(h)+' hoch',t,u,m.t,m.h,`hinten: H ${zahl(m.h)}`):teil('frei',t,u,T-t,masse(spalte[0]).h,`frei ${zahl(T-t)} cm`));
+  }).join('')+s.boeden.map(y=>`<i style="bottom:${p(y,s.h)};height:${p(s.boden.d,s.h)};right:${p(T-s.boden.t,T)}"></i>`).join('');
+}
 function zeigeSchraenke(t){
   if(!daten.boxen||!daten.schraenke)return;
   const c=ziel(),da=new Set(t?t.boxen.map(b=>b.code):[c]);
-  const kl=b=>(da.has(b.code)?'hit ':'')+(b.inhalt?.length?'full':'');
+  $('legende').innerHTML=(daten.groessen||[]).filter(g=>!g.groesse.includes('Deckel')).map(g=>`<span class="${klasse(g)}">${esc(g.groesse)}</span>`).join('');
   $('caps').innerHTML=[...daten.schraenke].sort((a,b)=>a.folge-b.folge).map(s=>{
-    const alle=daten.boxen.filter(b=>b.schrank===s.code).sort(zahl),v=alle.filter(b=>b.w),h=alle.filter(b=>!b.w);
-    const p=(n,g)=>(+n/g*100)+'%';
-    return `<section><h2>${esc(s.code)} ${esc(s.name)}</h2><div class="cab">`+
-    (s.boeden||[]).map(y=>`<i style="bottom:${p(y,s.h)};height:${p(3,s.h)}"></i>`).join('')+
-    v.map(b=>`<a class="${kl(b)}" href="#${esc(b.code)}" aria-label="${esc(b.code+', '+(text(b)||'leer'))}" style="left:${p(b.x,s.b)};bottom:${p(b.y,s.h)};width:${p(b.w,s.b)};height:${p(b.h,s.h)}">${esc(b.langfach?'Langfach':kurzcode(b.code))}${b.inhalt?.length?`<small style="--z:${Math.max(1,Math.floor((b.h/s.h*HOEHE-24)/14))}">${esc(gruppen(b).join(', '))}</small>`:''}</a>`).join('')+'</div>'+
-    (h.length?`<p style="margin:12px 0 4px">Dahinter, auf Ebene ${esc(h[0].ebene)}</p><div class="back">${h.map(b=>`<a class="${kl(b)}" href="#${esc(b.code)}">${esc(kurzcode(b.code))}${b.inhalt?.length?`<small>${esc(gruppen(b).join(', '))}</small>`:''}</a>`).join('')}</div>`:'')+`<dl class="fach">${zusammenfassung(alle)}</dl></section>`}).join('');
+    const alle=daten.boxen.filter(b=>b.schrank===s.code).sort(nachCode),v=alle.filter(b=>b.w),h=alle.filter(b=>!b.w);
+    const grenzen=[0,...s.boeden.flatMap(y=>[y,y+s.boden.d]),s.h];
+    return `<section class="schrank"><h2>${esc(s.code)}: ${esc(s.name)}</h2><div class="plan">
+    <div class="masse">${Object.entries(s.fach).map(([e,cm])=>`<span style="bottom:${p(grenzen[2*e-2],s.h)};height:${p(grenzen[2*e-1]-grenzen[2*e-2],s.h)}"><b>Ebene ${esc(e)} · ${esc(cm)}</b></span>`).join('')}</div>
+    <div class="cab">${s.boeden.map(y=>`<i style="bottom:${p(y,s.h)};height:${p(s.boden.d,s.h)}"></i>`).join('')}${v.map(b=>kiste(b,da.has(b.code),`left:${p(b.x,s.b)};bottom:${p(b.y,s.h)};width:${p(b.w,s.b)};height:${p(b.h,s.h)}`)).join('')}</div>
+    <div class="loecher">${s.boeden.map((y,i)=>`<span style="bottom:${p(y+s.boden.d/2,s.h)}"><b>Loch ${esc(s.loecher[i])}</b><br>${esc(zahl(s.loecher[i]*2.5))} cm</span>`).join('')}</div>
+    <div class="seite" aria-hidden="true">${seite(s,alle)}</div></div>
+    ${h.length?`<p style="margin:12px 0 6px 37px">Dahinter, auf Ebene ${esc(h[0].ebene)}</p><div class="hinten">${h.map(b=>kiste(b,da.has(b.code))).join('')}</div>`:''}
+    <dl class="fach">${zusammenfassung(alle)}</dl></section>`}).join('');
   const n=daten.boxen.filter(b=>b.inhalt?.length).length;
-  $('status').textContent=daten.boxen.length?`${n} von ${daten.boxen.length} Plätzen belegt (gelb). Tippe auf eine Box.`:'Das Inventar ist noch leer.';
+  $('status').textContent=daten.boxen.length?`${n} von ${daten.boxen.length} Plätzen belegt. Tippe auf eine Box. Höhen in cm.`:'Das Inventar ist noch leer.';
+  kuerze();
 }
+// Zusammenfassung auf so viele ganze Zeilen kürzen, wie in die Box passen.
+function kuerze(){
+  for(const w of document.querySelectorAll('.cab .was')){
+    const k=w.parentElement,l=k.querySelector('.liter');
+    l.hidden=false;w.style.setProperty('--z',99);
+    const platz=()=>k.clientHeight-10-[...k.children].filter(e=>e!==w).reduce((a,e)=>a+e.offsetHeight+1,0);
+    if(platz()<w.scrollHeight)l.hidden=true;
+    w.style.setProperty('--z',Math.max(1,Math.floor(platz()/14)));
+  }
+}
+addEventListener('resize',kuerze);
 function zeigeLose(){
   const l=daten.lose||[];
   $('lose').innerHTML=l.length?'<h2>Noch nicht einsortiert</h2><dl>'+l.map(g=>`<div><dt>${esc(g.gruppe)}</dt><dd>${esc((g.dinge||[]).join(', '))}</dd></div>`).join('')+'</dl>':'';

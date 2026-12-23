@@ -26,18 +26,17 @@ a{color:inherit}
 .melden{background:var(--full);border-color:var(--full);color:#10233f}
 #hits a{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}#hits b{font-size:20px}
 #caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:start}
-.cab{position:relative;height:480px;background:var(--blue);border:8px solid var(--blue);border-radius:6px}
+.cab{position:relative;height:640px;background:var(--blue);border:8px solid var(--blue);border-radius:6px}
 .cab a,.cab i{position:absolute}
 .cab i{left:0;right:0;background:light-dark(#0a3570,#0a2348)}
 .cab a{background:var(--box);color:var(--boxink);border:1.5px solid var(--blue);border-radius:5px;text-decoration:none;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;overflow:hidden;text-align:center}
-.cab small{font-weight:400;font-size:13px;max-width:100%;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#caps small{font-weight:400;font-size:12px;line-height:14px;max-width:100%;padding:0 3px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--z,4);-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
 a.full{background:var(--full)!important;color:#10233f!important}
 a.hit{background:var(--hit)!important;color:#fff!important}
-.back a{flex:1;min-width:52px;min-height:44px;display:grid;place-items:center;border:2px dashed var(--soft);border-radius:6px;font-weight:700;text-decoration:none}
+.back a{flex:1 1 0;min-width:52px;min-height:44px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;text-align:center;border:2px dashed var(--soft);border-radius:6px;font-weight:700;text-decoration:none}
 .back{display:flex;flex-wrap:wrap;gap:6px}
 .fach{display:grid;grid-template-columns:auto minmax(0,1fr);margin:16px 0 0}
 .fach dt,.fach dd{padding:8px 0;border-top:1px solid var(--line)}.fach dt{padding-right:16px}
-.fach ul{list-style:none;margin:0;padding:0}.fach a{display:inline-block;padding:4px 6px}
 #lose dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px 28px}
 dt{font-weight:700}dd{margin:0}
 </style>
@@ -105,16 +104,10 @@ function zeigeBox(){
   ${daten.projekt?'<p class="soft">„Inhalt melden“ kopiert den Boxcode und öffnet Claude. Dort einfügen, Foto dazu, senden.</p>':''}</div>`;
   $('melden')?.addEventListener('click',()=>kopiere(b.code));
 }
-// Je Fach die Gruppen aller Boxen darin, mit den Boxen, in denen sie liegen.
-function faecher(alle){
-  return [...new Set(alle.map(b=>b.ebene))].sort((a,b)=>b-a).map(e=>{
-    const wo=new Map();
-    for(const b of alle.filter(b=>b.ebene===e))for(const g of gruppen(b))wo.set(g,[...(wo.get(g)||[]),b]);
-    const zeilen=[...wo].sort((a,b)=>a[0].localeCompare(b[0],'de')).map(([g,bs])=>
-      `<li><b>${esc(g)}</b> ${bs.map(b=>`<a href="#${esc(b.code)}">${esc(b.langfach?'Langfach':kurzcode(b.code))}</a>`).join(' ')}</li>`).join('');
-    return `<dt>Ebene ${esc(e)}</dt><dd>${zeilen?`<ul>${zeilen}</ul>`:'<span class="soft">leer</span>'}</dd>`;
-  }).join('');
-}
+// Volle Zusammenfassung je belegter Box, weil in kleine Boxen der Zeichnung nicht alles passt.
+const HOEHE=640; // Höhe der Zeichnung in px, wie .cab im CSS
+const zusammenfassung=alle=>alle.filter(b=>b.inhalt?.length).map(b=>
+  `<dt><a href="#${esc(b.code)}">${esc(b.code)}</a></dt><dd>${esc(gruppen(b).join(', '))}</dd>`).join('');
 function zeigeSchraenke(t){
   if(!daten.boxen||!daten.schraenke)return;
   const c=ziel(),da=new Set(t?t.boxen.map(b=>b.code):[c]);
@@ -124,8 +117,8 @@ function zeigeSchraenke(t){
     const p=(n,g)=>(+n/g*100)+'%';
     return `<section><h2>${esc(s.code)} ${esc(s.name)}</h2><div class="cab">`+
     (s.boeden||[]).map(y=>`<i style="bottom:${p(y,s.h)};height:${p(3,s.h)}"></i>`).join('')+
-    v.map(b=>`<a class="${kl(b)}" href="#${esc(b.code)}" aria-label="${esc(b.code+', '+(text(b)||'leer'))}" style="left:${p(b.x,s.b)};bottom:${p(b.y,s.h)};width:${p(b.w,s.b)};height:${p(b.h,s.h)}">${esc(b.langfach?'Langfach':kurzcode(b.code))}${b.h>9&&text(b)?`<small>${esc(gruppen(b).join(', '))}</small>`:''}</a>`).join('')+'</div>'+
-    (h.length?`<p style="margin:12px 0 4px">Dahinter, auf Ebene ${esc(h[0].ebene)}</p><div class="back">${h.map(b=>`<a class="${kl(b)}" href="#${esc(b.code)}">${esc(kurzcode(b.code))}</a>`).join('')}</div>`:'')+`<dl class="fach">${faecher(alle)}</dl></section>`}).join('');
+    v.map(b=>`<a class="${kl(b)}" href="#${esc(b.code)}" aria-label="${esc(b.code+', '+(text(b)||'leer'))}" style="left:${p(b.x,s.b)};bottom:${p(b.y,s.h)};width:${p(b.w,s.b)};height:${p(b.h,s.h)}">${esc(b.langfach?'Langfach':kurzcode(b.code))}${b.inhalt?.length?`<small style="--z:${Math.max(1,Math.floor((b.h/s.h*HOEHE-24)/14))}">${esc(gruppen(b).join(', '))}</small>`:''}</a>`).join('')+'</div>'+
+    (h.length?`<p style="margin:12px 0 4px">Dahinter, auf Ebene ${esc(h[0].ebene)}</p><div class="back">${h.map(b=>`<a class="${kl(b)}" href="#${esc(b.code)}">${esc(kurzcode(b.code))}${b.inhalt?.length?`<small>${esc(gruppen(b).join(', '))}</small>`:''}</a>`).join('')}</div>`:'')+`<dl class="fach">${zusammenfassung(alle)}</dl></section>`}).join('');
   const n=daten.boxen.filter(b=>b.inhalt?.length).length;
   $('status').textContent=daten.boxen.length?`${n} von ${daten.boxen.length} Plätzen belegt (gelb). Tippe auf eine Box.`:'Das Inventar ist noch leer.';
 }
